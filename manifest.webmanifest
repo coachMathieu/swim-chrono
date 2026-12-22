@@ -1,0 +1,9 @@
+{
+  "name": "SWIM CHRONO",
+  "short_name": "SWIM CHRONO",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#102b46",
+  "icons": []
+}

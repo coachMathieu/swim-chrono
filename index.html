@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SWIM CHRONO</title>
+<style>
+:root{--navy:#102b46;--blue:#1769aa;--teal:#087f70;--bg:#f3f6fa;--card:#fff;--muted:#607080;--line:#dce4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#152536;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:5}
+h1{font-size:24px;margin:0;letter-spacing:1px}header p{margin:5px 0 0;color:#d4e5f4;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+button,.tab{border:0;border-radius:12px;padding:12px 10px;font-weight:650;font-size:14px;background:#e4ebf2;color:#19344d;cursor:pointer}
+.tab.active{background:var(--blue);color:white}.primary{background:var(--blue);color:white}.green{background:var(--teal);color:white}.danger{background:#a83232;color:white}.light{background:#edf2f7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #18344b0a}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e0;border-radius:10px;background:white;font:16px inherit;color:#152536}
+textarea{min-height:75px;resize:vertical}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
+.list{display:grid;gap:8px}.swimmer{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.swimmer input{width:20px;height:20px}
+.swimmer .who{flex:1}.swimmer strong{display:block}.swimmer small{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.actions button{flex:1;min-width:100px}
+.hidden{display:none!important}.timer{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0;color:var(--navy)}
+.lane{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#fff}
+.lanehead{display:flex;justify-content:space-between;align-items:center;gap:8px}.lanehead strong{font-size:16px}
+.pass{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.pass input{padding:9px;font-size:14px}.pass label{margin:0 0 4px;font-size:11px}
+.pill{display:inline-block;background:#e7f1fb;color:#17578c;border-radius:30px;padding:4px 9px;font-size:12px;font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:600px){.tabs{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>SWIM CHRONO</h1><p>Chronométrage natation · données conservées sur cet appareil</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="home">Accueil</button>
+<button class="tab" data-tab="swimmers">Nageurs</button>
+<button class="tab" data-tab="competition">Compétition</button>
+<button class="tab" data-tab="training">Entraînement</button>
+</div>
+
+<section id="home">
+<div class="card">
+<h2>Bienvenue dans SWIM CHRONO</h2>
+<p>Gère ta base de nageurs, chronomètre plusieurs nageurs et exporte tes relevés.</p>
+<div class="row"><button class="primary" data-go="competition">Nouvelle compétition</button><button class="green" data-go="training">Nouvel entraînement</button></div>
+</div>
+<div class="card"><h3>Avant de commencer</h3><ul><li>Ajoute tes nageurs dans l'onglet <b>Nageurs</b>.</li><li>Crée une compétition ou une série.</li><li>Les données restent dans le stockage local de ce navigateur.</li></ul><p class="small">Conseil : exporte régulièrement une sauvegarde JSON depuis l'onglet Nageurs.</p></div>
+</section>
+
+<section id="swimmers" class="hidden">
+<div class="card"><h2>Base des nageurs</h2>
+<div class="row"><div><label>Nom</label><input id="sName" placeholder="Nom"></div><div><label>Prénom</label><input id="sFirst" placeholder="Prénom"></div></div>
+<label>Catégorie</label><select id="sCat"><option>Avenirs</option><option>Benjamins</option><option>Juniors</option><option>Seniors</option><option>Masters</option><option>Autre</option></select>
+<div class="actions"><button class="primary" id="addSwimmer">Ajouter le nageur</button><button class="light" id="cancelEdit">Annuler modification</button></div>
+</div>
+<div class="card"><div class="row"><h3 style="flex:1">Nageurs enregistrés</h3><span class="pill" id="swimmerCount">0</span></div><input id="searchSwimmer" placeholder="Rechercher un nageur…"><div class="list" id="swimmerList"></div></div>
+<div class="card"><h3>Sauvegarde et export</h3><div class="actions"><button class="primary" id="backup">Sauvegarder toutes les données</button><button class="light" id="restoreBtn">Importer une sauvegarde</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden"></div><p class="small">La sauvegarde JSON contient les nageurs, compétitions, courses, séries et chronos.</p></div>
+</section>
+
+<section id="competition" class="hidden">
+<div class="card"><h2>Nouvelle compétition</h2>
+<label>Nom de la compétition</label><input id="compName" placeholder="Ex. Championnats départementaux">
+<div class="row"><div><label>Date</label><input id="compDate" type="date"></div><div><label>Lieu (facultatif)</label><input id="compPlace" placeholder="Piscine…"></div></div>
+<label>Programme / course</label><input id="raceName" placeholder="Ex. 200 m nage libre">
+<div class="row"><div><label>Distance de la course (m)</label><input id="raceDistance" type="number" min="25" step="25" value="200"></div><div><label>Intervalle de passage</label><select id="raceInterval"><option value="25">25 m</option><option value="50" selected>50 m</option></select></div></div>
+<label>Nageurs engagés</label><div class="list" id="compSwimmers"></div>
+<div class="actions"><button class="primary" id="startCompetition">Créer la course et chronométrer</button></div>
+</div>
+<div id="compActive" class="card hidden"></div>
+<div class="card"><h3>Courses enregistrées</h3><div id="compHistory" class="list"></div></div>
+</section>
+
+<section id="training" class="hidden">
+<div class="card"><h2>Nouvelle série</h2>
+<label>Nom de la séance / série</label><input id="trainName" placeholder="Ex. Endurance 200 NL">
+<div class="row"><div><label>Répétitions</label><select id="trainReps"></select></div><div><label>Distance</label><select id="trainDistance"><option>25</option><option selected>50</option><option>100</option></select></div></div>
+<div class="row"><div><label>Nage</label><select id="trainStroke"><option>NL</option><option>Dos</option><option>Brasse</option><option>Papillon</option><option>4 nages</option></select></div><div><label>Récupération (secondes)</label><input id="trainRest" type="number" min="0" value="20"></div></div>
+<label>Comptage des coups de bras</label><select id="trainArms"><option value="yes">Oui</option><option value="no">Non</option></select>
+<label>Nageurs participants</label><div class="list" id="trainSwimmers"></div>
+<button class="green" id="startTraining">Créer la série</button>
+</div>
+<div id="trainActive" class="card hidden"></div>
+<div class="card"><h3>Séries enregistrées</h3><div id="trainHistory" class="list"></div></div>
+</section>
+<footer>SWIM CHRONO · Prototype local · Pense à exporter régulièrement tes sauvegardes.</footer>
+</main>
+<script>
+const KEY='swimchrono_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"swimmers":[],"competitions":[],"trainings":[]}');
+let editing=null, activeTimer=null, tick=null, elapsed=0, selectedComp=null, selectedTrain=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(ms){let t=Math.max(0,ms),m=Math.floor(t/60000),s=Math.floor(t/1000)%60,cs=Math.floor(t%1000/10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`}
+function now(){return performance.now()}
+function show(tab){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderAll()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+function renderSwimmers(){let q=$('searchSwimmer').value.toLowerCase();$('swimmerCount').textContent=db.swimmers.length;$('swimmerList').innerHTML=db.swimmers.filter(s=>(s.name+' '+s.first).toLowerCase().includes(q)).map(s=>`<div class="swimmer"><div class="who"><strong>${esc(s.first)} ${esc(s.name)}</strong><small>${esc(s.cat)}</small></div><button class="light" onclick="editSwimmer('${s.id}')">Modifier</button><button class="danger" onclick="deleteSwimmer('${s.id}')">Supprimer</button></div>`).join('')||'<p class="muted small">Aucun nageur enregistré.</p>'}
+function checks(id){return db.swimmers.map(s=>`<label class="swimmer"><input type="checkbox" value="${s.id}" name="${id}"><span class="who"><strong>${esc(s.first)} ${esc(s.name)}</strong><small>${esc(s.cat)}</small></span></label>`).join('')||'<p class="small muted">Ajoute d’abord des nageurs dans l’onglet Nageurs.</p>'}
+function renderAll(){renderSwimmers();$('compSwimmers').innerHTML=checks('compPick');$('trainSwimmers').innerHTML=checks('trainPick');renderCompHistory();renderTrainHistory()}
+$('searchSwimmer').oninput=renderSwimmers;
+$('addSwimmer').onclick=()=>{let name=$('sName').value.trim(),first=$('sFirst').value.trim(),cat=$('sCat').value;if(!name||!first)return alert('Renseigne le nom et le prénom.');if(editing){let s=db.swimmers.find(x=>x.id===editing);Object.assign(s,{name,first,cat});editing=null}else db.swimmers.push({id:crypto.randomUUID(),name,first,cat});$('sName').value='';$('sFirst').value='';$('addSwimmer').textContent='Ajouter le nageur';save()};
+$('cancelEdit').onclick=()=>{editing=null;$('sName').value='';$('sFirst').value='';$('addSwimmer').textContent='Ajouter le nageur'};
+window.editSwimmer=id=>{let s=db.swimmers.find(x=>x.id===id);editing=id;$('sName').value=s.name;$('sFirst').value=s.first;$('sCat').value=s.cat;$('addSwimmer').textContent='Enregistrer les modifications';window.scrollTo(0,0)};
+window.deleteSwimmer=id=>{if(confirm('Supprimer ce nageur de la base ? Les anciens résultats conservés ne seront pas effacés.')){db.swimmers=db.swimmers.filter(s=>s.id!==id);save()}};
+$('backup').onclick=()=>download('swim-chrono-sauvegarde.json',JSON.stringify(db,null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.swimmers||!x.competitions||!x.trainings)throw 0;if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){db=x;save();alert('Sauvegarde importée.')}}catch{alert('Fichier de sauvegarde invalide.')}e.target.value=''};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('startCompetition').onclick=()=>{let ids=[...document.querySelectorAll('[name=compPick]:checked')].map(x=>x.value);if(!ids.length)return alert('Sélectionne au moins un nageur.');let c={id:crypto.randomUUID(),name:$('compName').value.trim()||'Compétition',date:$('compDate').value,place:$('compPlace').value,race:$('raceName').value.trim()||'Course',distance:+$('raceDistance').value,interval:+$('raceInterval').value,created:new Date().toISOString(),swimmers:ids.map(id=>{let s=db.swimmers.find(x=>x.id===id);return {id,name:s.first+' '+s.name,cat:s.cat,passes:[],comment:'',feeling:''}}),status:'enregistrée'};if(c.distance<25||c.distance%25)return alert('La distance doit être un multiple de 25 m.');db.competitions.unshift(c);save();selectedComp=c.id;renderCompActive();};
+function renderCompActive(){let c=db.competitions.find(x=>x.id===selectedComp);if(!c)return;$('compActive').classList.remove('hidden');$('compActive').innerHTML=`<h2>${esc(c.name)} · ${esc(c.race)}</h2><p class="small">${esc(c.date)} · ${c.distance} m · passages tous les ${c.interval} m</p><div class="timer" id="masterClock">00:00.00</div><div class="actions"><button class="green" id="goClock">Démarrer</button><button class="light" id="stopClock">Arrêter</button><button class="light" id="resetClock">Réinitialiser</button></div><hr>${c.swimmers.map((s,i)=>`<div class="lane"><div class="lanehead"><strong>${esc(s.name)}</strong><span class="pill">${esc(s.cat)}</span></div><button class="primary" onclick="recordPass('${c.id}','${s.id}')">Enregistrer passage / arrivée</button><div class="small">${s.passes.map((p,j)=>`<div>Passage ${j+1} · ${p.distance} m : <b>${fmt(p.time)}</b> · Bras ${p.arms??'—'} · Ondulations ${p.und??'—'} <button class="light" onclick="editPass('${c.id}','${s.id}',${j})">Corriger</button></div>`).join('')||'Aucun passage enregistré'}</div><label>Commentaire</label><textarea onchange="updateComment('${c.id}','${s.id}','comment',this.value)">${esc(s.comment)}</textarea><label>Ressenti</label><textarea onchange="updateComment('${c.id}','${s.id}','feeling',this.value)">${esc(s.feeling)}</textarea></div>`).join('')}<button class="primary" onclick="finishComp('${c.id}')">Valider et terminer la course</button><button class="light" onclick="exportComp('${c.id}')">Exporter cette course (CSV)</button>`;
+$('goClock').onclick=()=>{if(tick)return;activeTimer={start:now()-elapsed};tick=setInterval(()=>{$('masterClock').textContent=fmt(now()-activeTimer.start)},30)};
+$('stopClock').onclick=()=>{if(tick){elapsed=now()-activeTimer.start;clearInterval(tick);tick=null;$('masterClock').textContent=fmt(elapsed)}};
+$('resetClock').onclick=()=>{if(tick){clearInterval(tick);tick=null}elapsed=0;activeTimer=null;$('masterClock').textContent=fmt(0)};
+}
+window.recordPass=(cid,sid)=>{let c=db.competitions.find(x=>x.id===cid),s=c.swimmers.find(x=>x.id===sid);if(!tick&&!activeTimer)return alert('Démarre d’abord le chronomètre général.');let t=tick?now()-activeTimer.start:elapsed;let dist=Math.min(c.distance,(s.passes.length+1)*c.interval);let arms=prompt('Nombre de coups de bras sur ce passage ? (laisser vide si non compté)','');let und=prompt('Nombre d’ondulations ? (laisser vide si non compté)','');s.passes.push({distance:dist,time:t,arms:arms===''?null:Number(arms),und:und===''?null:Number(und)});save();selectedComp=cid;renderCompActive()};
+window.editPass=(cid,sid,i)=>{let c=db.competitions.find(x=>x.id===cid),p=c.swimmers.find(x=>x.id===sid).passes[i];let tm=prompt('Temps en secondes (ex. 31.42)',(p.time/1000).toFixed(2));if(tm===null)return;let a=prompt('Coups de bras',p.arms??'');let u=prompt('Ondulations',p.und??'');let d=prompt('Distance du passage en mètres',p.distance);if(!Number.isFinite(+tm)||+tm<0)return alert('Temps invalide');Object.assign(p,{time:+tm*1000,arms:a===''?null:+a,und:u===''?null:+u,distance:+d});save();selectedComp=cid;renderCompActive()};
+window.updateComment=(cid,sid,k,v)=>{let c=db.competitions.find(x=>x.id===cid);c.swimmers.find(x=>x.id===sid)[k]=v;localStorage.setItem(KEY,JSON.stringify(db))};
+window.finishComp=id=>{if(!confirm('Terminer et enregistrer cette course ?'))return;let c=db.competitions.find(x=>x.id===id);c.finished=new Date().toISOString();save();alert('Course enregistrée.')};
+window.exportComp=id=>{let c=db.competitions.find(x=>x.id===id),rows=[['Compétition','Date','Course','Nageur','Catégorie','Distance course','Distance passage','Temps (s)','Coups de bras','Ondulations','Commentaire','Ressenti']];c.swimmers.forEach(s=>s.passes.forEach(p=>rows.push([c.name,c.date,c.race,s.name,s.cat,c.distance,p.distance,(p.time/1000).toFixed(2),p.arms??'',p.und??'',s.comment,s.feeling])));csv('swim-chrono-course.csv',rows)};
+function renderCompHistory(){$('compHistory').innerHTML=db.competitions.map(c=>`<div class="swimmer"><div class="who"><strong>${esc(c.name)} · ${esc(c.race)}</strong><small>${esc(c.date)} · ${c.swimmers.length} nageur(s)</small></div><button class="light" onclick="selectedComp='${c.id}';renderCompActive();$('compActive').scrollIntoView()">Ouvrir</button><button class="light" onclick="exportComp('${c.id}')">CSV</button></div>`).join('')||'<p class="small muted">Aucune course enregistrée.</p>'}
+for(let i=2;i<=20;i++)$('trainReps').add(new Option(i+' ×',i));
+$('startTraining').onclick=()=>{let ids=[...document.querySelectorAll('[name=trainPick]:checked')].map(x=>x.value);if(!ids.length)return alert('Sélectionne au moins un nageur.');let t={id:crypto.randomUUID(),name:$('trainName').value.trim()||'Série',reps:+$('trainReps').value,distance:+$('trainDistance').value,stroke:$('trainStroke').value,rest:+$('trainRest').value,arms:$('trainArms').value==='yes',date:new Date().toISOString(),swimmers:ids.map(id=>{let s=db.swimmers.find(x=>x.id===id);return{id,name:s.first+' '+s.name,cat:s.cat,results:[]}})};db.trainings.unshift(t);save();selectedTrain=t.id;renderTrainActive()};
+function renderTrainActive(){let t=db.trainings.find(x=>x.id===selectedTrain);if(!t)return;$('trainActive').classList.remove('hidden');$('trainActive').innerHTML=`<h2>${esc(t.name)}</h2><p class="small">${t.reps} × ${t.distance} m · ${esc(t.stroke)} · récup. ${t.rest}s</p>${t.swimmers.map(s=>`<div class="lane"><strong>${esc(s.name)}</strong>${s.results.map((r,i)=>`<div class="small">Rép. ${i+1} : ${fmt(r.time)} ${r.arms==null?'':'· Bras '+r.arms} <button class="light" onclick="editTrainResult('${t.id}','${s.id}',${i})">Corriger</button></div>`).join('')}<div class="row"><button class="green" onclick="addTrainResult('${t.id}','${s.id}')">Ajouter chrono</button><button class="light" onclick="manualTrainResult('${t.id}','${s.id}')">Saisie manuelle</button></div></div>`).join('')}<button class="primary" onclick="exportTrain('${t.id}')">Exporter cette série (CSV)</button>`}
+window.addTrainResult=(tid,sid)=>{let sec=prompt('Temps de la répétition en secondes (ex. 72.35)');if(sec===null)return;if(!Number.isFinite(+sec)||+sec<=0)return alert('Temps invalide');let t=db.trainings.find(x=>x.id===tid),s=t.swimmers.find(x=>x.id===sid),arms=t.arms?prompt('Nombre de coups de bras ?',''):null;s.results.push({time:+sec*1000,arms:arms===''||arms===null?null:+arms});save();selectedTrain=tid;renderTrainActive()};
+window.manualTrainResult=window.addTrainResult;
+window.editTrainResult=(tid,sid,i)=>{let t=db.trainings.find(x=>x.id===tid),r=t.swimmers.find(x=>x.id===sid).results[i],v=prompt('Temps en secondes', (r.time/1000).toFixed(2));if(v===null)return;let a=t.arms?prompt('Coups de bras',r.arms??''):null;if(!Number.isFinite(+v)||+v<=0)return alert('Temps invalide');r.time=+v*1000;if(t.arms)r.arms=a===''?null:+a;save();selectedTrain=tid;renderTrainActive()};
+window.exportTrain=id=>{let t=db.trainings.find(x=>x.id===id),rows=[['Série','Date','Nageur','Catégorie','Nage','Répétition','Distance','Temps (s)','Coups de bras','Récupération (s)']];t.swimmers.forEach(s=>s.results.forEach((r,i)=>rows.push([t.name,t.date,s.name,s.cat,t.stroke,i+1,t.distance,(r.time/1000).toFixed(2),r.arms??'',t.rest])));csv('swim-chrono-entrainement.csv',rows)};
+function renderTrainHistory(){$('trainHistory').innerHTML=db.trainings.map(t=>`<div class="swimmer"><div class="who"><strong>${esc(t.name)}</strong><small>${t.reps} × ${t.distance} m · ${new Date(t.date).toLocaleDateString('fr-FR')}</small></div><button class="light" onclick="selectedTrain='${t.id}';renderTrainActive();$('trainActive').scrollIntoView()">Ouvrir</button><button class="light" onclick="exportTrain('${t.id}')">CSV</button></div>`).join('')||'<p class="small muted">Aucune série enregistrée.</p>'}
+function csv(name,rows){let data='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(name,data,'text/csv;charset=utf-8')}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderAll();
+</script>
+</body></html>
